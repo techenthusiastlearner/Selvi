@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Selvi — AI by ΨK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Raleway:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#03030a;--bg2:#06060f;--surface:#0a0a18;--surface2:#0f0f20;
+  --panel:rgba(10,10,24,0.85);
+  --ember:#ff3c1a;--ember2:#ff6640;--ember3:#ff9966;
+  --amber:#ffb347;--gold:#e8b86d;--gold2:#c9963a;
+  --border:rgba(255,255,255,0.06);--border-hot:rgba(255,60,26,0.35);
+  --text:#dddde8;--text2:#9898b0;--muted:#4a4a68;--ghost:#1a1a2e;--white:#f0f0f8;
+  --green:#39d98a;
+  --font-hero:'Bebas Neue',sans-serif;
+  --font-body:'Raleway',sans-serif;
+  --font-serif:'Playfair Display',serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-body);-webkit-font-smoothing:antialiased;cursor:none}
+
+/* CURSOR */
+#cur{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--ember);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:width .15s,height .15s,background .15s}
+#cur-ring{position:fixed;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,60,26,.5);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .1s ease-out;mix-blend-mode:screen}
+
+/* BG CANVAS */
+#bg-cv{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* GRAIN */
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* SCANLINES */
+#scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px);opacity:.6}
+
+/* APP */
+#app{position:relative;z-index:2;display:flex;height:100vh;overflow:hidden}
+
+/* ─── SIDEBAR ─── */
+#sb{
+  width:262px;flex-shrink:0;display:flex;flex-direction:column;
+  background:linear-gradient(170deg,rgba(10,10,22,.98),rgba(6,6,15,.98));
+  border-right:1px solid var(--border);backdrop-filter:blur(30px);overflow:hidden;position:relative;
+}
+#sb::before{content:'';position:absolute;top:-80px;left:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,60,26,.07),transparent 70%);pointer-events:none}
+
+/* Logo */
+.sbl{padding:26px 20px 20px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border)}
+.orb-wrap{position:relative;width:46px;height:46px;flex-shrink:0}
+#orb-cv{position:absolute;inset:0;border-radius:50%}
+.s-gl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-hero);font-size:19px;color:var(--white);text-shadow:0 0 18px var(--ember);z-index:2}
+.lt h1{font-family:var(--font-hero);font-size:22px;letter-spacing:3px;color:var(--white);line-height:1}
+.lt .st{font-family:var(--font-mono);font-size:8.5px;color:var(--muted);letter-spacing:2px;margin-top:4px;display:flex;align-items:center;gap:6px}
+.od{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 2.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* New Chat */
+.nc{margin:16px 14px 6px}
+.ncb{
+  width:100%;padding:11px 0;
+  background:linear-gradient(135deg,var(--ember),var(--ember2));
+  border:none;border-radius:10px;color:#fff;
+  font-family:var(--font-body);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  cursor:none;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;
+}
+.ncb::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);border-radius:inherit}
+.ncb:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,60,26,.45)}
+
+/* Sec label */
+.slbl{padding:14px 20px 5px;font-family:var(--font-mono);font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+
+/* Nav */
+.ni{display:flex;align-items:center;gap:11px;padding:9px 14px;margin:2px 8px;border-radius:9px;cursor:none;transition:all .15s;font-size:12px;font-weight:500;color:var(--text2);position:relative}
+.ni:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.ni.active{background:rgba(255,60,26,.09);color:var(--ember2);border:1px solid rgba(255,60,26,.16)}
+.ni.active::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:2px;border-radius:2px;background:var(--ember);box-shadow:0 0 8px var(--ember)}
+.nic{font-size:13px;width:18px;text-align:center}
+
+/* Models */
+.ml{flex:1;overflow-y:auto;padding:0 8px 8px}
+.ml::-webkit-scrollbar{width:0}
+.mi{display:flex;align-items:center;gap:9px;padding:8px 12px;margin:2px 0;border-radius:8px;cursor:none;transition:all .15s;font-family:var(--font-mono);font-size:9.5px;color:var(--muted);border:1px solid transparent}
+.mi:hover{background:rgba(255,255,255,.03);color:var(--text2)}
+.mi.active{background:rgba(255,179,71,.07);color:var(--amber);border-color:rgba(255,179,71,.18)}
+.md{width:6px;height:6px;border-radius:50%;background:var(--ghost);flex-shrink:0;transition:.2s}
+.mi.active .md{background:var(--ember);box-shadow:0 0 10px var(--ember)}
+
+/* YK Tag */
+.yk{padding:14px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:11px;background:rgba(232,184,109,.02)}
+.ykb{width:38px;height:38px;flex-shrink:0;border-radius:10px;background:linear-gradient(135deg,rgba(232,184,109,.1),rgba(201,150,58,.04));border:1px solid rgba(232,184,109,.22);display:flex;align-items:center;justify-content:center}
+.ykb svg{width:22px;height:22px;filter:drop-shadow(0 0 7px rgba(232,184,109,.55))}
+.ykt .yn{font-family:var(--font-mono);font-size:10px;font-weight:500;color:var(--gold);letter-spacing:1.5px}
+.ykt .yr{font-family:var(--font-mono);font-size:8px;color:var(--muted);margin-top:2px;letter-spacing:1px}
+
+/* ─── MAIN ─── */
+#mn{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;position:relative}
+
+/* Topbar */
+#tb{display:flex;align-items:center;justify-content:space-between;padding:0 34px;height:60px;flex-shrink:0;background:rgba(3,3,10,.65);border-bottom:1px solid var(--border);backdrop-filter:blur(24px);position:relative;z-index:10}
+#tb::after{content:'';position:absolute;bottom:0;left:30px;right:30px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,60,26,.25),transparent)}
+.tbl{display:flex;align-items:center;gap:14px}
+#ctitle{font-family:var(--font-hero);font-size:17px;letter-spacing:2.5px;color:var(--white);max-width:380px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mchip{padding:3px 10px;border-radius:20px;background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.2);font-family:var(--font-mono);font-size:8.5px;color:var(--amber);letter-spacing:1px;white-space:nowrap}
+.tbr{display:flex;align-items:center;gap:8px}
+.tbb{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:var(--font-body);font-size:11px;font-weight:600;cursor:none;transition:all .15s;white-space:nowrap}
+.tbb:hover{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);color:var(--text)}
+.tbb.von{color:var(--amber);border-color:rgba(255,179,71,.3);background:rgba(255,179,71,.06)}
+.tbb.stp{color:var(--ember2);border-color:rgba(255,60,26,.25)}
+.tbb.stp:hover{background:rgba(255,60,26,.08)}
+
+/* CHAT */
+#ca{flex:1;overflow-y:auto;padding:36px 0 16px;scroll-behavior:smooth;position:relative}
+#ca::-webkit-scrollbar{width:3px}
+#ca::-webkit-scrollbar-track{background:transparent}
+#ca::-webkit-scrollbar-thumb{background:var(--ghost);border-radius:3px}
+.ci{max-width:840px;margin:0 auto;padding:0 34px}
+
+/* WELCOME */
+#wlc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;padding:40px;animation:fup .8s cubic-bezier(.22,1,.36,1) both}
+@keyframes fup{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.worb{width:88px;height:88px;border-radius:50%;margin-bottom:28px;background:radial-gradient(circle at 35% 35%,#3a0f08,#0d0408);border:1px solid rgba(255,60,26,.4);display:flex;align-items:center;justify-content:center;font-family:var(--font-hero);font-size:38px;color:var(--white);box-shadow:0 0 60px rgba(255,60,26,.25),0 0 120px rgba(255,60,26,.1);position:relative;animation:opulse 3s ease-in-out infinite}
+@keyframes opulse{0%,100%{box-shadow:0 0 60px rgba(255,60,26,.25),0 0 120px rgba(255,60,26,.1)}50%{box-shadow:0 0 80px rgba(255,60,26,.4),0 0 160px rgba(255,60,26,.15)}}
+.worb::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(255,60,26,.15);animation:rspin 8s linear infinite}
+.worb::after{content:'';position:absolute;inset:-18px;border-radius:50%;border:1px dashed rgba(255,60,26,.07);animation:rspin 14s linear infinite reverse}
+@keyframes rspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.wtitle{font-family:var(--font-hero);font-size:54px;letter-spacing:7px;color:var(--white);line-height:1;margin-bottom:10px}
+.wsub{font-family:var(--font-serif);font-style:italic;font-size:16px;color:var(--text2);margin-bottom:34px;font-weight:300}
+.wchips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.wchip{padding:10px 20px;border-radius:30px;background:rgba(255,255,255,.03);border:1px solid var(--border);font-size:12px;color:var(--text2);cursor:none;transition:all .2s;font-family:var(--font-body);font-weight:500}
+.wchip:hover{background:rgba(255,60,26,.07);border-color:rgba(255,60,26,.25);color:var(--text);transform:translateY(-2px)}
+
+/* MESSAGES */
+.msg{margin-bottom:26px;animation:min .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes min{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* AI */
+.msg.ai{display:flex;gap:14px;align-items:flex-start}
+.aav{width:38px;height:38px;border-radius:50%;flex-shrink:0;background:radial-gradient(circle at 35% 35%,#3a0f08,#0d0408);border:1px solid rgba(255,60,26,.5);display:flex;align-items:center;justify-content:center;font-family:var(--font-hero);font-size:14px;color:var(--white);box-shadow:0 0 18px rgba(255,60,26,.25);margin-top:2px}
+.ab{flex:1;min-width:0}
+.am{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.an{font-family:var(--font-hero);font-size:13px;letter-spacing:2px;color:var(--ember2)}
+.ts{font-family:var(--font-mono);font-size:8.5px;color:var(--muted)}
+.abub{background:linear-gradient(135deg,rgba(12,12,26,.96),rgba(9,9,20,.96));border:1px solid var(--border);border-left:2px solid var(--ember);border-radius:2px 16px 16px 16px;padding:18px 22px;font-family:var(--font-serif);font-size:15.5px;line-height:1.82;color:var(--text);box-shadow:0 8px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04);position:relative;overflow:hidden}
+.abub::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--ember),transparent)}
+
+/* USER */
+.msg.user{display:flex;justify-content:flex-end;align-items:flex-start}
+.ub{max-width:65%}
+.um{display:flex;justify-content:flex-end;align-items:baseline;gap:10px;margin-bottom:8px}
+.un{font-family:var(--font-hero);font-size:13px;letter-spacing:2px;color:var(--text2)}
+.ubub{background:linear-gradient(135deg,rgba(24,7,3,.96),rgba(16,4,2,.96));border:1px solid rgba(255,60,26,.2);border-right:2px solid var(--ember);border-radius:16px 2px 16px 16px;padding:16px 20px;font-family:var(--font-serif);font-size:15.5px;line-height:1.82;color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.ubub::before{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,60,26,.3))}
+
+/* TYPING */
+.tdots{display:flex;gap:6px}
+.tdots i{display:block;width:7px;height:7px;border-radius:50%;background:var(--ember);animation:td 1.4s ease-in-out infinite;opacity:.3}
+.tdots i:nth-child(2){animation-delay:.2s}
+.tdots i:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,80%,100%{transform:scale(.7);opacity:.3}40%{transform:scale(1.1);opacity:1}}
+.ttxt{font-family:var(--font-mono);font-size:9px;color:var(--muted);letter-spacing:1px;animation:blink 1.5s ease-in-out infinite;margin-left:10px}
+
+/* INPUT */
+#is{flex-shrink:0;padding:18px 34px 26px;background:rgba(3,3,10,.72);border-top:1px solid var(--border);backdrop-filter:blur(24px);position:relative}
+#is::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,60,26,.2),transparent)}
+.iw{max-width:840px;margin:0 auto;position:relative}
+.io{border-radius:16px;background:rgba(10,10,22,.9);border:1px solid var(--border);transition:border-color .25s,box-shadow .25s;overflow:hidden;position:relative}
+.io.focused{border-color:rgba(255,60,26,.45);box-shadow:0 0 0 4px rgba(255,60,26,.06),0 20px 60px rgba(0,0,0,.5)}
+.io::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,60,26,.4),transparent);opacity:0;transition:opacity .25s}
+.io.focused::before{opacity:1}
+#ui{width:100%;background:transparent;border:none;outline:none;resize:none;padding:20px 68px 20px 22px;font-family:var(--font-serif);font-size:16px;line-height:1.65;color:var(--text);caret-color:var(--ember);min-height:64px;max-height:200px;cursor:none}
+#ui::placeholder{color:var(--muted);font-style:italic}
+#sb2{position:absolute;right:13px;bottom:13px;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--ember),var(--ember2));border:none;cursor:none;display:flex;align-items:center;justify-content:center;transition:all .2s;box-shadow:0 6px 20px rgba(255,60,26,.4)}
+#sb2:hover{transform:scale(1.1) translateY(-1px);box-shadow:0 10px 28px rgba(255,60,26,.55)}
+#sb2:disabled{background:var(--ghost);box-shadow:none;transform:none}
+#sb2 svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.5}
+.ifoot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding:0 2px}
+.hint{font-family:var(--font-mono);font-size:8.5px;color:var(--muted);letter-spacing:.5px}
+@media(max-width:680px){#sb{display:none}.ci,#is{padding-left:14px;padding-right:14px}}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<canvas id="bg-cv"></canvas>
+<div id="scan"></div>
+
+<div id="app">
+  <aside id="sb">
+    <div class="sbl">
+      <div class="orb-wrap">
+        <canvas id="orb-cv" width="46" height="46"></canvas>
+        <div class="s-gl">S</div>
+      </div>
+      <div class="lt">
+        <h1>SELVI</h1>
+        <div class="st"><span class="od"></span>GROQ · ONLINE</div>
+      </div>
+    </div>
+
+    <div class="nc"><button class="ncb" onclick="newChat()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>
+      NEW CONVERSATION
+    </button></div>
+
+    <div class="slbl">Navigation</div>
+    <div class="ni active"><span class="nic">💬</span>Chat</div>
+    <div class="ni"><span class="nic">✦</span>Explore</div>
+    <div class="ni"><span class="nic">◈</span>History</div>
+    <div class="ni"><span class="nic">⊙</span>Settings</div>
+
+    <div class="slbl" style="margin-top:8px">Model</div>
+    <div class="ml" id="ml"></div>
+
+    <div class="yk">
+      <div class="ykb">
+        <svg viewBox="0 0 36 36" fill="none">
+          <polygon points="18,1 33,9.5 33,26.5 18,35 3,26.5 3,9.5" stroke="#e8b86d" stroke-width="1" fill="rgba(232,184,109,.04)"/>
+          <path d="M9 7L18 18M27 7L18 18M18 18L18 29" stroke="#ff6640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M21 14L28 8" stroke="#e8b86d" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
+          <path d="M21 22L28 28" stroke="#e8b86d" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
+          <circle cx="18" cy="18" r="2" fill="#ffb347" opacity=".9"/>
+          <circle cx="18" cy="18" r="1" fill="#fff" opacity=".6"/>
+        </svg>
+      </div>
+      <div class="ykt">
+        <div class="yn">ΨK · ARCHITECT</div>
+        <div class="yr">yatharth kaushik</div>
+      </div>
+    </div>
+  </aside>
+
+  <main id="mn">
+    <div id="tb">
+      <div class="tbl">
+        <div id="ctitle">NEW SESSION</div>
+        <div class="mchip" id="mchip">llama-3.3-70b-versatile</div>
+      </div>
+      <div class="tbr">
+        <button class="tbb stp" onclick="stopSpeech()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>Stop
+        </button>
+        <button class="tbb von" id="vbtn" onclick="toggleVoice()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Voice ON
+        </button>
+      </div>
+    </div>
+
+    <div id="ca">
+      <div class="ci" id="ci">
+        <div id="wlc">
+          <div class="worb">S</div>
+          <div class="wtitle">SELVI</div>
+          <div class="wsub">Powered by Groq — Built to think fast</div>
+          <div class="wchips">
+            <div class="wchip" onclick="qs(this)">✦ What can you do?</div>
+            <div class="wchip" onclick="qs(this)">◈ Explain quantum computing</div>
+            <div class="wchip" onclick="qs(this)">⊙ Write me a poem</div>
+            <div class="wchip" onclick="qs(this)">✧ Roast my code</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="is">
+      <div class="iw">
+        <div class="io" id="io">
+          <textarea id="ui" placeholder="Ask Selvi anything…" rows="1"
+            oninput="ar(this)" onkeydown="hk(event)"></textarea>
+          <button id="sb2" onclick="send()">
+            <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+        <div class="ifoot">
+          <span class="hint">↵ SEND &nbsp;·&nbsp; ⇧↵ NEW LINE &nbsp;·&nbsp; CONTEXT REMEMBERED</span>
+          <span class="hint" id="mc">0 MESSAGES</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const KEY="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";
+const MODELS={"Mixtral 8×7B  🎯":"mixtral-8x7b-32768","Llama 3.3 70B 🧠":"llama-3.3-70b-versatile","Llama 3.1 8B  ⚡":"llama-3.1-8b-instant","Gemma 2 9B    🪶":"gemma2-9b-it"};
+const DEF="Llama 3.3 70B 🧠";
+const SYS="You are Selvi, a sharp, warm, and honest AI assistant.\nNever fabricate facts. Say 'I'm not confident — please verify' when unsure.\nNever confuse similar names. Be concise but never shallow.\nSpeak like a brilliant honest friend — no fluff, no lies.";
+
+let sel=DEF,hist=[],loading=false,von=true,mc=0,isFirst=true;
+const syn=window.speechSynthesis;let ut=null,sv=null;
+
+// ── CURSOR ──
+const c1=document.getElementById('cur'),c2=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;c1.style.left=mx+'px';c1.style.top=my+'px'});
+(function animC(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;c2.style.left=rx+'px';c2.style.top=ry+'px';requestAnimationFrame(animC)})();
+
+// ── PARTICLES ──
+(function(){
+  const cv=document.getElementById('bg-cv'),ctx=cv.getContext('2d');
+  let W,H,pts;
+  function rsz(){W=cv.width=innerWidth;H=cv.height=innerHeight;pts=Array.from({length:75},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()*1.4+.4,c:Math.random()<.3?'rgba(255,60,26,':'rgba(255,179,71,',a:Math.random()*.35+.08}))}
+  rsz();window.addEventListener('resize',rsz);
+  (function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<110){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(255,60,26,${.07*(1-d/110)})`;ctx.lineWidth=.5;ctx.stroke()}}
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c+p.a+')';ctx.fill()});
+    requestAnimationFrame(draw);
+  })();
+})();
+
+// ── ORB ──
+(function(){
+  const cv=document.getElementById('orb-cv');if(!cv)return;
+  const ctx=cv.getContext('2d');let a=0;
+  (function draw(){
+    ctx.clearRect(0,0,46,46);
+    const cols=['#1a0500','#280800','#3d0c00','#550e00','#700f00','#8c1400','#b01800','#d02200','#e82a00','#f53200','#ff3c1a','#ff5533'];
+    for(let i=0;i<12;i++){const rad=(a+i*30)*Math.PI/180,x=23+19*Math.cos(rad),y=23+19*Math.sin(rad);ctx.beginPath();ctx.arc(x,y,2.2,0,Math.PI*2);ctx.fillStyle=cols[i];ctx.fill()}
+    a=(a+2)%360;requestAnimationFrame(draw);
+  })();
+})();
+
+// ── VOICE ──
+const VP=[
+  // Edge / Windows — best neural voices
+  'Microsoft Aria Online (Natural) - English (United States)',
+  'Microsoft Jenny Online (Natural) - English (United States)',
+  'Microsoft Guy Online (Natural) - English (United States)',
+  'Microsoft Ana Online (Natural) - English (United States)',
+  // Chrome
+  'Google US English',
+  'Google UK English Female',
+  'Google UK English Male',
+  // macOS / Safari / iOS
+  'Samantha','Karen','Daniel','Moira','Tessa',
+  // Windows offline
+  'Microsoft Zira Desktop - English (United States)',
+  'Microsoft David Desktop - English (United States)',
+];
+function lv(){
+  const v=syn.getVoices();if(!v.length)return;
+  for(const n of VP){const m=v.find(x=>x.name===n);if(m){sv=m;break}}
+  if(!sv)sv=v.find(x=>x.lang==='en-US'&&x.localService)||v.find(x=>x.lang.startsWith('en')&&x.localService)||v.find(x=>x.lang.startsWith('en'))||v[0];
+  console.log('[Selvi Voice]',sv?.name);
+}
+syn.addEventListener('voiceschanged',lv);lv();
+
+function cleanForSpeech(t){
+  return t
+    .replace(/<[^>]+>/g,'')       // strip HTML
+    .replace(/```[\s\S]*?```/g,'') // remove code blocks entirely
+    .replace(/`[^`]+`/g,'')        // remove inline code
+    .replace(/[*_#~>\-]+/g,' ')    // strip markdown symbols
+    .replace(/https?:\/\/\S+/g,'') // remove URLs
+    .replace(/\s{2,}/g,' ')        // collapse spaces
+    .replace(/([.!?])\s*/g,'$1 ')  // ensure pause after sentences
+    .trim();
+}
+
+// Chrome/Edge silently cut off utterances >200 words.
+// Fix: split into sentences, queue them one by one.
+let speakQueue=[];let speakBusy=false;
+
+function chunkText(t){
+  // Split on sentence boundaries, keep chunks under ~180 chars
+  const sentences=t.match(/[^.!?\n]+[.!?\n]*/g)||[t];
+  const chunks=[];let buf='';
+  for(const s of sentences){
+    if((buf+s).length>180&&buf){chunks.push(buf.trim());buf=s;}
+    else buf+=s;
+  }
+  if(buf.trim())chunks.push(buf.trim());
+  return chunks.filter(c=>c.length>1);
+}
+
+function speakNext(){
+  if(!speakQueue.length){speakBusy=false;return;}
+  speakBusy=true;
+  const chunk=speakQueue.shift();
+  ut=new SpeechSynthesisUtterance(chunk);
+  if(sv)ut.voice=sv;
+  ut.lang='en-US';ut.rate=0.95;ut.pitch=1.0;ut.volume=1.0;
+  ut.onend=()=>{ ut=null; speakNext(); };
+  ut.onerror=()=>{ ut=null; speakNext(); };
+  syn.speak(ut);
+}
+
+function speak(t){
+  if(!von||!syn)return;
+  stopSpeech();
+  const plain=cleanForSpeech(t);
+  if(!plain)return;
+  speakQueue=chunkText(plain);
+  speakNext();
+}
+
+function stopSpeech(){
+  syn.cancel();
+  speakQueue=[];
+  speakBusy=false;
+  ut=null;
+}
+function toggleVoice(){von=!von;const b=document.getElementById('vbtn');if(von){b.innerHTML=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Voice ON`;b.className='tbb von'}else{stopSpeech();b.innerHTML=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>Voice OFF`;b.className='tbb'}}
+
+// ── MODELS ──
+function buildM(){
+  const el=document.getElementById('ml');el.innerHTML='';
+  Object.keys(MODELS).forEach(l=>{const d=document.createElement('div');d.className='mi'+(l===sel?' active':'');d.id='m'+l;d.innerHTML=`<span class="md"></span><span>${l}</span>`;d.onclick=()=>selM(l);el.appendChild(d)});
+}
+function selM(l){document.querySelectorAll('.mi').forEach(e=>e.classList.remove('active'));document.getElementById('m'+l)?.classList.add('active');sel=l;document.getElementById('mchip').textContent=MODELS[l];addMsg(`Switched to **${l}**`,'ai')}
+
+// ── MESSAGES ──
+function addMsg(t,r){
+  const w=document.getElementById('wlc');if(w)w.remove();
+  mc++;document.getElementById('mc').textContent=`${mc} MESSAGE${mc!==1?'S':''}`;
+  const ci=document.getElementById('ci'),ts=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  const d=document.createElement('div');d.className=`msg ${r}`;const h=fmt(t);
+  if(r==='ai')d.innerHTML=`<div class="aav">S</div><div class="ab"><div class="am"><span class="an">SELVI</span><span class="ts">${ts}</span></div><div class="abub">${h}</div></div>`;
+  else d.innerHTML=`<div class="ub"><div class="um"><span class="ts">${ts}</span><span class="un">YOU</span></div><div class="ubub">${h}</div></div>`;
+  ci.appendChild(d);scrollB();
+}
+function fmt(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code style="background:rgba(255,255,255,.07);padding:1px 7px;border-radius:4px;font-family:var(--font-mono);font-size:12px">$1</code>').replace(/\n/g,'<br>')}
+
+// ── TYPING ──
+let te=null;
+function showTyp(){const ci=document.getElementById('ci');te=document.createElement('div');te.className='msg ai';te.innerHTML=`<div class="aav">S</div><div class="ab"><div class="am"><span class="an">SELVI</span></div><div class="abub" style="display:flex;align-items:center"><div class="tdots"><i></i><i></i><i></i></div><span class="ttxt">THINKING</span></div></div>`;ci.appendChild(te);scrollB()}
+function remTyp(){if(te){te.remove();te=null}}
+
+// ── SEND ──
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}
+async function send(){
+  if(loading)return;
+  const inp=document.getElementById('ui'),t=inp.value.trim();if(!t)return;
+  if(isFirst){document.getElementById('ctitle').textContent=t.slice(0,38).toUpperCase()+(t.length>38?'…':'');isFirst=false}
+  inp.value='';ar(inp);addMsg(t,'user');loading=true;document.getElementById('sb2').disabled=true;showTyp();
+  try{const r=await gCall(t,[...hist]);hist.push({role:'user',content:t});hist.push({role:'assistant',content:r});remTyp();addMsg(r,'ai');speak(r)}
+  catch(e){remTyp();addMsg(`⚠ Error: ${e.message}`,'ai')}
+  loading=false;document.getElementById('sb2').disabled=false;
+}
+function qs(el){document.getElementById('ui').value=el.textContent.replace(/^[✦◈⊙✧]\s*/,'');send()}
+
+// ── GROQ ──
+async function gCall(msg,h){
+  const msgs=[{role:'system',content:SYS},...h,{role:'user',content:msg}];
+  const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${KEY}`},body:JSON.stringify({model:MODELS[sel],messages:msgs,temperature:.3,max_tokens:2048})});
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`HTTP ${res.status}`)}
+  return (await res.json()).choices[0].message.content;
+}
+
+// ── NEW CHAT ──
+function newChat(){stopSpeech();document.getElementById('ci').innerHTML=`<div id="wlc"><div class="worb">S</div><div class="wtitle">SELVI</div><div class="wsub">Powered by Groq — Built to think fast</div><div class="wchips"><div class="wchip" onclick="qs(this)">✦ What can you do?</div><div class="wchip" onclick="qs(this)">◈ Explain quantum computing</div><div class="wchip" onclick="qs(this)">⊙ Write me a poem</div><div class="wchip" onclick="qs(this)">✧ Roast my code</div></div></div>`;hist=[];loading=false;mc=0;isFirst=true;document.getElementById('mc').textContent='0 MESSAGES';document.getElementById('ctitle').textContent='NEW SESSION';document.getElementById('sb2').disabled=false}
+
+// ── UTILS ──
+function scrollB(){const a=document.getElementById('ca');setTimeout(()=>a.scrollTop=a.scrollHeight,60)}
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,200)+'px'}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  buildM();
+  const inp=document.getElementById('ui'),out=document.getElementById('io');
+  inp.addEventListener('focus',()=>out.classList.add('focused'));
+  inp.addEventListener('blur',()=>out.classList.remove('focused'));
+  inp.focus();
+});
+</script>
+</body>
+</html>
